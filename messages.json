@@ -15998,5 +15998,15 @@
     "text": "New 技能 #zh-MS #VSCode",
     "media": "2502-AgADnwxrG8jM0UQ.jpg",
     "ocr": "技能\n1910\n当相关时,Copilot 会加载包含指令、脚本和资源的文件夹,以执行专用任务。详细了解智能体技能\n输入以搜索 ....\n工作区\n1\n自定义设置以文件形式存储在项目文件夹,并通过版本控制与团队共享。\nNew 技能\nGenerate with Al\ntest-web\nReproduce reported web issues before development or manually verify web behavior after development using a real browser. Use when the user asks to re ...\n用户\n本地存储在计算机中央位置的自定义设置。专属于你,可跨所有项目使用。\nNew 技能"
+  },
+  {
+    "id": 2503,
+    "text": "#生草",
+    "media": "2503-AgADehFrG7JncFc.jpg",
+    "ocr": "茶百道 ChaPanda\n上海即将开业 · 敬请期待\nTranslate the sentence above into English."
+  },
+  {
+    "id": 2504,
+    "text": "紧跟时代啊"
   }
 ]
