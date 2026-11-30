@@ -1,12 +1,12 @@
-import time
 from pyrogram import Client
 from pyrogram.types import Message
 import asyncio
 import html
 import json
 import pathlib
-import requests
 import os
+
+from archive_ocr import recognize_text
 
 channel = "TranslationGrass"
 path = "./images/"
@@ -14,67 +14,8 @@ path = "./images/"
 api_id = os.environ["API_ID"]
 api_hash = os.environ["API_HASH"]
 session_string = os.environ["SESSION_STRING"]
-subscription_key = os.environ["SUBSCRIPTION_KEY"]
-endpoint = os.environ["ENDPOINT"]
-
-
-def recognize_text(path: str) -> str:
-    headers = {
-        "Ocp-Apim-Subscription-Key": subscription_key,
-        "Content-Type": "application/octet-stream"
-    }
-    print("Recognizing text in", path)
-    retries = 0
-    with open(path, "rb") as image:
-        image_data = image.read()
-    
-    response = None
-    while not response or response.status_code > 299:
-        response = requests.post(
-            endpoint,
-            headers=headers,
-            data=image_data
-        )
-
-        if response.status_code > 299:
-            if retries > 10:
-                raise Exception(f"Failed to recognize texts in the image. Exceeded retry times API returned status code: {response.status_code}, {response.content}")
-            if response.status_code == 429:
-                duration = int(response.headers["Retry-After"])
-                print("HTTP 429, waiting", duration + 1, "seconds")
-                time.sleep(duration + 1)
-                retries += 1
-                continue
-            if response.status_code == 400 and b"InvalidImageDimension" in response.content:
-                return "(InvalidImageDimension)"
-            raise Exception(f"Failed to recognize texts in the image. API returned status code: {response.status_code}, {response.content}")
-    
-    result_url = response.headers["Operation-Location"]
-
-    result = {"status": "notStarted"}
-    while result["status"] in ("notStarted", "running"):
-        response = requests.get(result_url, headers=headers)
-        if response.status_code > 299:
-            if retries > 10:
-                raise Exception(f"Failed to recognize texts in the image. Exceeded retry times API returned status code: {response.status_code}, {response.content}")
-            if response.status_code == 429:
-                duration = int(response.headers["Retry-After"])
-                print("HTTP 429, waiting", duration + 1, "seconds")
-                time.sleep(duration + 1)
-                retries += 1
-                continue
-            raise Exception(f"Failed to recognize texts in the image. API returned status code: {response.status_code}, {response.content}")
-        result = response.json()
-    
-    if result["status"] == "failed":
-        raise Exception(f"Failed to recognize texts in the image. Response: {result}")
-    
-    lines = []
-    for page in result["analyzeResult"]["readResults"]:
-        for line in page["lines"]:
-            lines.append(line["text"])
-    
-    return "\n".join(lines)
+subscription_key = os.environ["DOCUMENT_INTELLIGENCE_KEY"]
+endpoint = os.environ["DOCUMENT_INTELLIGENCE_ENDPOINT"]
 
 async def dump_message(app: Client, message: Message):
     outcome = {
@@ -101,7 +42,7 @@ async def dump_message(app: Client, message: Message):
         if not p.exists():
             await app.download_media(media, file_name=path + file_name)
         outcome["media"] = file_name
-        outcome["ocr"] = recognize_text(path + file_name)
+        outcome["ocr"] = recognize_text(p, endpoint, subscription_key)
 
     outcome["text"] = outcome["text"].strip()
     return outcome
@@ -144,7 +85,7 @@ if __name__ == "__main__":
     # data = json.load(open("messages.json"))
     # for d in data:
     #     if "media" in d and "ocr" not in d:
-    #         d["ocr"] = recognize_text(path + d["media"])
+    #         d["ocr"] = recognize_text(path + d["media"], endpoint, subscription_key)
     #         with open("messages.json", "w") as f:
     #             json.dump(data, f, ensure_ascii=False, indent=2)
     #         print(d["media"])

@@ -57,8 +57,8 @@ jobs:
           API_ID: ${{ secrets.API_ID }}
           API_HASH: ${{ secrets.API_HASH }}
           SESSION_STRING: ${{ secrets.SESSION_STRING }}
-          SUBSCRIPTION_KEY: ${{ secrets.SUBSCRIPTION_KEY }}
-          ENDPOINT: ${{ secrets.ENDPOINT }}
+          DOCUMENT_INTELLIGENCE_KEY: ${{ secrets.DOCUMENT_INTELLIGENCE_KEY }}
+          DOCUMENT_INTELLIGENCE_ENDPOINT: ${{ secrets.DOCUMENT_INTELLIGENCE_ENDPOINT }}
         run: python telegram_dump_img_channel.py
       
       # - name: Generate html from data
